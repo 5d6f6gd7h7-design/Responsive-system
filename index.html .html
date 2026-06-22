@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Studio 12">
+<title>Studio 12 — Fee Calculator</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;background:#F7F4F0;color:#1A1A1A;width:100%;max-width:480px;margin:0 auto;padding-bottom:130px;min-height:100%}
+.header{background:#1A1A1A;padding:56px 20px 16px;position:sticky;top:0;z-index:100}
+.header-logo{font-size:11px;letter-spacing:3px;color:#B59A72;font-weight:600;margin-bottom:4px}
+.header-title{font-size:18px;font-weight:600;color:#fff}
+.total-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#1A1A1A;padding:14px 20px 36px;z-index:100;box-shadow:0 -4px 20px rgba(0,0,0,0.15)}
+.total-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.total-label{font-size:11px;color:#B59A72;letter-spacing:2px;font-weight:600}
+.total-amount{font-size:26px;font-weight:700;color:#fff}
+.total-splits{display:flex;gap:10px}
+.split{flex:1;background:rgba(255,255,255,0.08);border-radius:10px;padding:10px 12px}
+.split-label{font-size:10px;color:#888;margin-bottom:3px;letter-spacing:0.5px}
+.split-amount{font-size:15px;font-weight:600;color:#B59A72}
+.section{background:#fff;margin:12px 12px 0;border-radius:16px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+.section-header{background:#1A1A1A;padding:13px 16px;display:flex;align-items:center;gap:10px}
+.stage-num{width:28px;height:28px;border-radius:50%;background:#B59A72;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.section-title{font-size:14px;font-weight:600;color:#fff;line-height:1.2}
+.section-sub{font-size:11px;color:#888;margin-top:2px}
+.field{padding:14px 16px;border-bottom:0.5px solid #F0EDE8}
+.field:last-child{border-bottom:none}
+.field-label{font-size:11px;color:#999;margin-bottom:7px;font-weight:600;letter-spacing:0.5px}
+select,input[type=number]{width:100%;background:#F7F4F0;border:1.5px solid #E8E2DA;border-radius:10px;padding:12px 14px;font-size:15px;color:#1A1A1A;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif;-webkit-appearance:none;appearance:none;outline:none}
+select:focus,input[type=number]:focus{border-color:#B59A72;background:#FFF8F2}
+.select-wrap{position:relative}
+.select-wrap::after{content:'';position:absolute;right:14px;top:50%;transform:translateY(-50%);width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #999;pointer-events:none}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none}
+.toggle-row{display:flex;align-items:center;justify-content:space-between}
+.toggle-label{font-size:15px;color:#1A1A1A;font-weight:400}
+.toggle{width:51px;height:31px;background:#E5E5EA;border-radius:16px;position:relative;cursor:pointer;transition:background 0.22s;flex-shrink:0;border:none;-webkit-appearance:none}
+.toggle.on{background:#B59A72}
+.toggle-thumb{width:27px;height:27px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:left 0.22s;box-shadow:0 2px 5px rgba(0,0,0,0.22)}
+.toggle.on .toggle-thumb{left:22px}
+.fee-display{background:#F7F4F0;margin:0 16px 14px;border-radius:11px;padding:13px 15px;display:flex;justify-content:space-between;align-items:center}
+.fee-label{font-size:12px;color:#999;font-weight:500}
+.fee-amount{font-size:19px;font-weight:700;color:#1A1A1A}
+.fee-amount .curr{font-size:12px;font-weight:500;color:#B59A72;margin-left:3px}
+.deliverables{margin:0 16px 4px;border:1px solid #EDE9E4;border-radius:11px;overflow:hidden}
+.deliv-header{background:#F7F4F0;padding:9px 13px;font-size:10px;font-weight:700;color:#B59A72;letter-spacing:1.5px}
+.deliv-item{padding:9px 13px;border-top:0.5px solid #EDE9E4;font-size:13px;color:#3A3A3A;display:flex;align-items:flex-start;gap:9px;line-height:1.4}
+.deliv-check{color:#B59A72;font-size:15px;flex-shrink:0;line-height:1.4}
+.rev-badge{display:inline-flex;align-items:center;gap:5px;background:#F2EAE0;border-radius:7px;padding:5px 11px;font-size:11px;font-weight:600;color:#B59A72;margin:6px 16px 14px}
+.formula-note{padding:6px 16px 13px;font-size:11px;color:#BBB;font-style:italic}
+.hrs-wrap{display:flex;gap:10px;padding:14px 16px 10px}
+.hrs-wrap>div{flex:1}
+.hrs-label{font-size:11px;color:#999;font-weight:600;letter-spacing:0.5px;margin-bottom:7px}
+.sig-note{padding:10px 16px 14px;font-size:12px;color:#B59A72;font-style:italic;font-weight:500}
+.factor-chip{padding:6px 16px 12px;font-size:12px;color:#B59A72;font-weight:600}
+.spacer{height:12px}
+
+/* ============ RESPONSIVE LAYOUT ============ */
+/* Small phones (<360px) */
+@media (max-width: 360px){
+  .header{padding:48px 16px 14px}
+  .section{margin:10px 8px 0}
+  .total-bar{padding:12px 14px 30px}
+  .total-amount{font-size:22px}
+}
+/* Large phones (480-767px) */
+@media (min-width: 480px) and (max-width: 767px){
+  body{max-width:480px}
+}
+/* Tablets / iPad portrait (768px+) — 2 column grid */
+@media (min-width: 768px){
+  body{max-width:860px;padding-bottom:120px}
+  .header{padding:40px 40px 20px;border-radius:0 0 20px 20px}
+  .header-title{font-size:22px}
+  .header-logo{font-size:13px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 20px;align-items:start}
+  .grid .section{margin:0}
+  .section.full{margin-left:20px;margin-right:20px}
+  .section-title{font-size:16px}
+  .toggle-label{font-size:16px}
+  .fee-amount{font-size:20px}
+  .total-bar{max-width:860px;padding:16px 40px 30px;border-radius:20px 20px 0 0}
+  .total-amount{font-size:28px}
+  select,input[type=number]{font-size:16px}
+}
+/* Large iPad / landscape / desktop (1024px+) — 3 column grid */
+@media (min-width: 1024px){
+  body{max-width:1080px}
+  .grid{grid-template-columns:1fr 1fr 1fr}
+  .total-bar{max-width:1080px}
+}
+/* Very large (1440px+) */
+@media (min-width: 1440px){
+  body{max-width:1200px}
+  .total-bar{max-width:1200px}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">STUDIO 12</div>
+  <div class="header-title">Fee Calculator</div>
+</div>
+
+<div class="spacer"></div>
+
+<div class="grid">
+<!-- PROJECT DETAILS -->
+<div class="section">
+  <div class="section-header">
+    <div class="stage-num" style="background:#555;font-size:16px">&#9632;</div>
+    <div><div class="section-title">Project Details</div></div>
+  </div>
+  <div class="field">
+    <div class="field-label">GROSS FLOOR AREA (m²)</div>
+    <input type="number" id="area" value="100" min="0" placeholder="e.g. 100" oninput="calc()">
+  </div>
+  <div class="field">
+    <div class="field-label">PROJECT TYPE</div>
+    <div class="select-wrap">
+      <select id="projectType" onchange="onTypeChange()">
+        <option value="1.0">Residential Room / Apartment  ·  ×1.0</option>
+        <option value="1.1a">Villa  ·  ×1.1</option>
+        <option value="1.1b">Office  ·  ×1.1</option>
+        <option value="1.2a">Salon / Beauty Studio  ·  ×1.2</option>
+        <option value="1.2b">Retail  ·  ×1.2</option>
+        <option value="1.3" selected>Pilates / Wellness Studio  ·  ×1.3</option>
+        <option value="1.4">Café  ·  ×1.4</option>
+        <option value="1.5">Restaurant  ·  ×1.5</option>
+        <option value="1.7">Hospitality  ·  ×1.7</option>
+        <option value="custom">Custom factor (enter below)</option>
+      </select>
+    </div>
+  </div>
+  <div class="field" id="customField" style="display:none">
+    <div class="field-label">CUSTOM COMPLEXITY FACTOR (1.0 – 1.7)</div>
+    <input type="number" id="customFactor" value="1.0" min="1.0" max="1.7" step="0.1" placeholder="e.g. 1.3" oninput="calc()">
+  </div>
+  <div class="factor-chip">Complexity factor: <span id="factorDisplay">×1.3</span></div>
+</div>
+
+<!-- STAGE 1 — LOGO -->
+<div class="section">
+  <div class="section-header">
+    <div class="stage-num">1</div>
+    <div><div class="section-title">Logo Design</div><div class="section-sub">Fixed fee — standalone service</div></div>
+  </div>
+  <div class="field">
+    <div class="toggle-row">
+      <span class="toggle-label">Include Stage 1?</span>
+      <div class="toggle" id="t1" onclick="toggleStage(1)"><div class="toggle-thumb"></div></div>
+    </div>
+  </div>
+  <div id="s1body" style="display:none">
+    <div class="field">
+      <div class="field-label">SELECT PACKAGE</div>
+      <div class="select-wrap">
+        <select id="logoPkg" onchange="calc()">
+          <option value="300">Essential Logo Package  —  300 BHD</option>
+          <option value="500">Signature Logo Package  —  500 BHD</option>
+        </select>
+      </div>
+    </div>
+    <div id="logoDelivs" class="deliverables"></div>
+    <div id="logoRevBadge"></div>
+    <div class="fee-display">
+      <span class="fee-label">Stage 1 Fee</span>
+      <span class="fee-amount" id="s1fee">0<span class="curr">BHD</span></span>
+    </div>
+  </div>
+</div>
+
+<!-- STAGE 2 — BRAND IDENTITY -->
+<div class="section">
+  <div class="section-header">
+    <div class="stage-num">2</div>
+    <div><div class="section-title">Brand Identity</div><div class="section-sub">Fixed fee — complete visual system</div></div>
+  </div>
+  <div class="field">
+    <div class="toggle-row">
+      <span class="toggle-label">Include Stage 2?</span>
+      <div class="toggle" id="t2" onclick="toggleStage(2)"><div class="toggle-thumb"></div></div>
+    </div>
+  </div>
+  <div id="s2body" style="display:none">
+    <div class="field">
+      <div class="field-label">SELECT PACKAGE</div>
+      <div class="select-wrap">
+        <select id="brandPkg" onchange="calc()">
+          <option value="700">Essential Identity  —  700 BHD</option>
+          <option value="1000">Studio Identity  —  1,000 BHD</option>
+          <option value="1200">Signature Identity  —  1,200 BHD</option>
+        </select>
+      </div>
+    </div>
+    <div id="brandDelivs" class="deliverables"></div>
+    <div id="brandRevBadge"></div>
+    <div class="fee-display">
+      <span class="fee-label">Stage 2 Fee</span>
+      <span class="fee-amount" id="s2fee">0<span class="curr">BHD</span></span>
+    </div>
+  </div>
+</div>
+
+<!-- STAGE 3 -->
+<div class="section">
+  <div class="section-header">
+    <div class="stage-num">3</div>
+    <div><div class="section-title">Interior Concept Design</div><div class="section-sub">200 + (m² × 2.50 × factor)</div></div>
+  </div>
+  <div class="field">
+    <div class="toggle-row">
+      <span class="toggle-label">Include Stage 3?</span>
+      <div class="toggle on" id="t3" onclick="toggleStage(3)"><div class="toggle-thumb"></div></div>
+    </div>
+  </div>
+  <div id="s3body">
+    <div class="fee-display">
+      <span class="fee-label">Stage 3 Fee</span>
+      <span class="fee-amount" id="s3fee">525<span class="curr">BHD</span></span>
+    </div>
+  </div>
+</div>
+
+<!-- STAGE 4 -->
+<div class="section">
+  <div class="section-header">
+    <div class="stage-num">4</div>
+    <div><div class="section-title">Technical Drawings</div><div class="section-sub">150 + (m² × 2.50 × factor)</div></div>
+  </div>
+  <div class="field">
+    <div class="toggle-row">
+      <span class="toggle-label">Include Stage 4?</span>
+      <div class="toggle on" id="t4" onclick="toggleStage(4)"><div class="toggle-thumb"></div></div>
+    </div>
+  </div>
+  <div id="s4body">
+    <div class="fee-display">
+      <span class="fee-label">Stage 4 Fee</span>
+      <span class="fee-amount" id="s4fee">475<span class="curr">BHD</span></span>
+    </div>
+  </div>
+</div>
+
+<!-- STAGE 5 -->
+<div class="section">
+  <div class="section-header">
+    <div class="stage-num">5</div>
+    <div><div class="section-title">Materials, FF&amp;E &amp; Styling</div><div class="section-sub">200 + (m² × 1.75 × factor)</div></div>
+  </div>
+  <div class="field">
+    <div class="toggle-row">
+      <span class="toggle-label">Include Stage 5?</span>
+      <div class="toggle on" id="t5" onclick="toggleStage(5)"><div class="toggle-thumb"></div></div>
+    </div>
+  </div>
+  <div id="s5body">
+    <div class="fee-display">
+      <span class="fee-label">Stage 5 Fee</span>
+      <span class="fee-amount" id="s5fee">427.500<span class="curr">BHD</span></span>
+    </div>
+  </div>
+</div>
+
+<!-- STAGE 6 -->
+<div class="section">
+  <div class="section-header">
+    <div class="stage-num">6</div>
+    <div><div class="section-title">Execution Support</div><div class="section-sub">10 BHD/hr remote · 15 BHD/hr site visit</div></div>
+  </div>
+  <div class="field">
+    <div class="toggle-row">
+      <span class="toggle-label">Include Stage 6?</span>
+      <div class="toggle" id="t6" onclick="toggleStage(6)"><div class="toggle-thumb"></div></div>
+    </div>
+  </div>
+  <div id="s6body" style="display:none">
+    <div class="hrs-wrap">
+      <div>
+        <div class="hrs-label">REMOTE HRS</div>
+        <input type="number" id="remoteHrs" value="0" min="0" placeholder="0" oninput="calc()">
+      </div>
+      <div>
+        <div class="hrs-label">SITE VISIT HRS</div>
+        <input type="number" id="siteHrs" value="0" min="0" placeholder="0" oninput="calc()">
+      </div>
+    </div>
+    <div class="fee-display" style="margin-top:6px">
+      <span class="fee-label">Stage 6 Fee (estimate)</span>
+      <span class="fee-amount" id="s6fee">0<span class="curr">BHD</span></span>
+    </div>
+    <div class="formula-note">Billed as incurred — not subject to deposit schedule</div>
+  </div>
+</div>
+
+<!-- STAGE 7 -->
+<div class="section">
+  <div class="section-header">
+    <div class="stage-num">7</div>
+    <div><div class="section-title">Contractor Retainer</div><div class="section-sub">Monthly follow-up service</div></div>
+  </div>
+  <div class="field">
+    <div class="toggle-row">
+      <span class="toggle-label">Include Stage 7?</span>
+      <div class="toggle" id="t7" onclick="toggleStage(7)"><div class="toggle-thumb"></div></div>
+    </div>
+  </div>
+  <div id="s7body" style="display:none">
+    <div class="field">
+      <div class="field-label">RETAINER TIER</div>
+      <div class="select-wrap">
+        <select id="retainerTier" onchange="calc()">
+          <option value="200">Essential  —  200 BHD/mo  (up to 2 site visits)</option>
+          <option value="300">Studio  —  300 BHD/mo  (up to 4 site visits)</option>
+          <option value="0">Signature  —  Quoted individually</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <div class="field-label">ESTIMATED DURATION (MONTHS)</div>
+      <input type="number" id="months" value="3" min="1" placeholder="e.g. 3" oninput="calc()">
+    </div>
+    <div class="fee-display">
+      <span class="fee-label">Stage 7 Fee (estimate)</span>
+      <span class="fee-amount" id="s7fee">0<span class="curr">BHD</span></span>
+    </div>
+    <div class="formula-note">Billed monthly · Signature tier quoted on request</div>
+  </div>
+</div>
+
+<div class="spacer"></div>
+</div><!-- /grid -->
+
+<!-- PINNED TOTAL BAR -->
+<div class="total-bar">
+  <div class="total-row">
+    <div class="total-label">TOTAL FEE</div>
+    <div class="total-amount" id="grandTotal">1,427.500 BHD</div>
+  </div>
+  <div class="total-splits">
+    <div class="split"><div class="split-label">DEPOSIT 50%</div><div class="split-amount" id="deposit">713.750 BHD</div></div>
+    <div class="split"><div class="split-label">BALANCE 50%</div><div class="split-amount" id="balance">713.750 BHD</div></div>
+  </div>
+</div>
+
+<script>
+var stages={1:false,2:false,3:true,4:true,5:true,6:false,7:false};
+
+var logoData={
+  "300":{rev:"1 revision round",items:["Brand Discovery Questionnaire","Two (2) initial logo concepts","One (1) selected direction for development","Primary logo","Final logo files — PNG, JPG, PDF"]},
+  "500":{rev:"2 revision rounds",items:["Brand Discovery Questionnaire","Three (3) initial logo concepts","One (1) selected direction for development","Primary logo","Secondary logo variations — horizontal, stacked, icon/monogram","Full file suite — AI, EPS, PDF, PNG, JPG, SVG (colour & B/W)"]}
+};
+
+var brandData={
+  "700":{rev:"2 revision rounds",items:["Logo design — primary logo + one variation","Colour palette","Typography selection","Up to 3 brand mockups","Basic brand guidelines (1–2 pages)"]},
+  "1000":{rev:"2 revision rounds",items:["Logo design + logo variations — horizontal, stacked, icon","Colour palette","Typography system","Up to 5 brand mockups","Brand guidelines (expanded usage document)"]},
+  "1200":{rev:"2 revision rounds",items:["Logo design + full logo variation suite","Primary & secondary colour palette","Typography system","Up to 5 brand mockups + brand pattern / texture element","Comprehensive brand guidelines — full usage rules, do's & don'ts"]}
+};
+
+function getFactor(){
+  var v=document.getElementById('projectType').value;
+  if(v==='custom') return parseFloat(document.getElementById('customFactor').value)||1.0;
+  return parseFloat(v)||1.0;
+}
+
+function fmt(n){
+  return n.toLocaleString('en-BH',{minimumFractionDigits:3,maximumFractionDigits:3})+' BHD';
+}
+
+function renderDelivs(boxId,badgeId,pkg,map){
+  var box=document.getElementById(boxId);
+  var badge=document.getElementById(badgeId);
+  if(!box||!badge||!pkg||!map[pkg]){if(box)box.innerHTML='';if(badge)badge.innerHTML='';return;}
+  var d=map[pkg];
+  var h='<div class="deliv-header">INCLUDED DELIVERABLES</div>';
+  d.items.forEach(function(it){h+='<div class="deliv-item"><span class="deliv-check">&#10003;</span><span>'+it+'</span></div>';});
+  box.innerHTML=h;
+  badge.innerHTML='<div class="rev-badge"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#B59A72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 .49-3"></path></svg>&nbsp;'+d.rev+'</div>';
+}
+
+function setFeeEl(id,val){
+  document.getElementById(id).innerHTML=val.toLocaleString('en-BH',{minimumFractionDigits:3,maximumFractionDigits:3})+'<span class="curr">BHD</span>';
+}
+
+function onTypeChange(){
+  var v=document.getElementById('projectType').value;
+  document.getElementById('customField').style.display=(v==='custom')?'block':'none';
+  calc();
+}
+
+function calc(){
+  var area=parseFloat(document.getElementById('area').value)||0;
+  var f=getFactor();
+  document.getElementById('factorDisplay').textContent='\xD7'+f.toFixed(1);
+
+  var s1=0,s2=0,s3=0,s4=0,s5=0,s6=0,s7=0;
+
+  if(stages[1]){
+    var lp=document.getElementById('logoPkg').value;
+    s1=parseFloat(lp)||0;
+    renderDelivs('logoDelivs','logoRevBadge',lp,logoData);
+  } else {
+    var ld=document.getElementById('logoDelivs');
+    var lb=document.getElementById('logoRevBadge');
+    if(ld)ld.innerHTML='';if(lb)lb.innerHTML='';
+  }
+  setFeeEl('s1fee',s1);
+
+  if(stages[2]){
+    var bp=document.getElementById('brandPkg').value;
+    s2=parseFloat(bp)||0;
+    renderDelivs('brandDelivs','brandRevBadge',bp,brandData);
+  } else {
+    var bd=document.getElementById('brandDelivs');
+    var bb=document.getElementById('brandRevBadge');
+    if(bd)bd.innerHTML='';if(bb)bb.innerHTML='';
+  }
+  setFeeEl('s2fee',s2);
+
+  if(stages[3]) s3=200+area*2.5*f;
+  setFeeEl('s3fee',s3);
+
+  if(stages[4]) s4=150+area*2.5*f;
+  setFeeEl('s4fee',s4);
+
+  if(stages[5]) s5=200+area*1.75*f;
+  setFeeEl('s5fee',s5);
+
+  if(stages[6]){
+    var rh=parseFloat(document.getElementById('remoteHrs').value)||0;
+    var sh=parseFloat(document.getElementById('siteHrs').value)||0;
+    s6=rh*10+sh*15;
+  }
+  setFeeEl('s6fee',s6);
+
+  if(stages[7]){
+    var tier=parseFloat(document.getElementById('retainerTier').value)||0;
+    var mo=parseFloat(document.getElementById('months').value)||0;
+    s7=tier*mo;
+  }
+  setFeeEl('s7fee',s7);
+
+  var total=s1+s2+s3+s4+s5+s6+s7;
+  document.getElementById('grandTotal').textContent=fmt(total);
+  document.getElementById('deposit').textContent=fmt(total*0.5);
+  document.getElementById('balance').textContent=fmt(total*0.5);
+}
+
+function toggleStage(n){
+  stages[n]=!stages[n];
+  var t=document.getElementById('t'+n);
+  var b=document.getElementById('s'+n+'body');
+  t.classList.toggle('on',stages[n]);
+  if(b) b.style.display=stages[n]?'block':'none';
+  calc();
+}
+
+calc();
+</script>
+</body>
+</html>
